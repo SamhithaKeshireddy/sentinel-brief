@@ -27,6 +27,15 @@ class FeedSource:
 
 
 @dataclass
+class WebinarHub:
+    name: str
+    organization: str
+    kind: str
+    focus: str
+    url: str
+
+
+@dataclass
 class Settings:
     project_root: Path
     db_path: Path
@@ -42,6 +51,7 @@ class Settings:
     high_priority_keywords: list[str] = field(default_factory=list)
     gemini_api_key: str = ""
     gemini_model: str = "gemini-4-hydrogen"
+    webinar_hubs: list[WebinarHub] = field(default_factory=list)
 
 
 def load_yaml(path: Path) -> dict:
@@ -58,6 +68,19 @@ def load_settings(project_root: Path | None = None) -> Settings:
 
     feeds_cfg = load_yaml(root / "config" / "feeds.yaml")
     watchlist_cfg = load_yaml(root / "config" / "watchlist.yaml")
+    events_cfg = load_yaml(root / "config" / "events.yaml")
+
+    webinar_hubs = [
+        WebinarHub(
+            name=item["name"],
+            organization=item.get("organization", ""),
+            kind=item.get("kind", "Product Company"),
+            focus=item.get("focus", ""),
+            url=item["url"],
+        )
+        for item in events_cfg.get("webinar_hubs", [])
+        if item.get("name") and item.get("url")
+    ]
 
     rss_feeds = [
         FeedSource(
@@ -95,4 +118,5 @@ def load_settings(project_root: Path | None = None) -> Settings:
         gemini_api_key=api_key,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
         or "gemini-4-hydrogen",
+        webinar_hubs=webinar_hubs,
     )

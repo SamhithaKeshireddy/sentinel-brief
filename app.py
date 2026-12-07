@@ -190,8 +190,15 @@ m3.metric("High", stats["High"])
 m4.metric("Unique CVEs", stats["cves"])
 m5.metric("Extracted IOCs", stats["iocs"])
 
-tab_feed, tab_iocs, tab_chat, tab_export = st.tabs(
-    ["📰 Threat Briefs (By Category)", "🔎 IOC Explorer", "🤖 Ask the Analyst", "📄 Export Report"]
+tab_feed, tab_ai, tab_iocs, tab_events, tab_chat, tab_export = st.tabs(
+    [
+        "📰 Threat Briefs (By Category)",
+        "🤖 AI Security",
+        "🔎 IOC Explorer",
+        "📅 Webinars & Events",
+        "💬 Ask the Analyst",
+        "📄 Export Report",
+    ]
 )
 
 with tab_feed:
@@ -229,6 +236,30 @@ with tab_feed:
             for idx, brief in enumerate(grouped[selected_cat]):
                 render_brief_card(brief, expand_default=(idx == 0))
 
+with tab_ai:
+    st.subheader("🤖 AI Security & LLM Threats")
+    st.caption(
+        "Dedicated view for prompt injection, agentic/MCP risks, AI-assisted attacks, "
+        "model vulnerabilities, and cloud AI security research (Wiz, Snyk, Unit 42, Hacker News)."
+    )
+    ai_briefs = [
+        b
+        for b in briefs
+        if b.threat_category == ThreatCategory.AI_SECURITY
+        or any(
+            kw in f"{b.title} {b.summary}".lower()
+            for kw in ("ai ", "llm", "prompt injection", "chatgpt", "openai", "claude", "gemini", "copilot", "deepfake", "agentic")
+        )
+    ]
+    if not ai_briefs:
+        st.info(
+            "No AI security articles stored yet. Click **▶ Run Live Feeds** in the sidebar to pull "
+            "the latest articles from Wiz, Snyk, Palo Alto Unit 42, and security news feeds."
+        )
+    else:
+        for idx, brief in enumerate(ai_briefs):
+            render_brief_card(brief, expand_default=(idx == 0))
+
 with tab_iocs:
     rows = []
     for b in filtered_briefs:
@@ -248,6 +279,34 @@ with tab_iocs:
         st.dataframe(rows, use_container_width=True, hide_index=True)
     else:
         st.info("No IOCs extracted yet.")
+
+with tab_events:
+    st.subheader("📅 Top Cybersecurity Webinars & Events")
+    st.caption(
+        "Official webinar portals and community events from leading cybersecurity product companies "
+        "and training organizations — useful for detection engineering, CTI learning, and US networking."
+    )
+    if not settings.webinar_hubs:
+        st.info("No webinar hubs configured in config/events.yaml.")
+    else:
+        hub_kind = st.radio(
+            "Filter by Organization Type",
+            options=["All", "Product Company", "Training & Community"],
+            horizontal=True,
+        )
+        hubs = [
+            h
+            for h in settings.webinar_hubs
+            if hub_kind == "All" or h.kind == hub_kind
+        ]
+        for hub in hubs:
+            with st.container(border=True):
+                c_left, c_right = st.columns([3, 1])
+                with c_left:
+                    st.markdown(f"**{hub.name}** (`{hub.organization}` · {hub.kind})")
+                    st.caption(hub.focus)
+                with c_right:
+                    st.link_button("Open Portal ↗", hub.url, use_container_width=True)
 
 with tab_chat:
     st.markdown("Ask questions grounded in your collected threat intelligence database.")

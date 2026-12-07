@@ -14,6 +14,15 @@ rss_feeds:
   - name: "Krebs on Security"
     url: "https://krebsonsecurity.com/feed/"
     category: "research"
+  - name: "Palo Alto Unit 42"
+    url: "https://unit42.paloaltonetworks.com/feed/"
+    category: "research"
+  - name: "Wiz Threat Blog"
+    url: "https://www.wiz.io/feed/rss.xml"
+    category: "research"
+  - name: "Snyk Security"
+    url: "https://snyk.io/blog/feed/"
+    category: "research"
 
 cisa_kev:
   enabled: true
