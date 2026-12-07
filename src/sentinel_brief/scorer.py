@@ -58,6 +58,46 @@ def classify_threat_category(text: str) -> ThreatCategory:
     if any(
         kw in cleaned
         for kw in (
+            "phishing",
+            "spearphish",
+            "smishing",
+            "vishing",
+            "business email compromise",
+            "bec",
+            "social engineering",
+            "clickfix",
+            "fake login",
+            "spoofing",
+        )
+    ):
+        return ThreatCategory.PHISHING
+
+    if any(
+        kw in cleaned
+        for kw in (
+            "prompt injection",
+            "llm",
+            "large language model",
+            "ai agent",
+            "ai model",
+            "ai security",
+            "artificial intelligence",
+            "generative ai",
+            "chatgpt",
+            "openai",
+            "anthropic",
+            "claude",
+            "gemini",
+            "deepseek",
+            "deepfake",
+            "mcp server",
+        )
+    ):
+        return ThreatCategory.AI_SECURITY
+
+    if any(
+        kw in cleaned
+        for kw in (
             "remote code execution",
             " rce",
             "rce ",
@@ -79,8 +119,6 @@ def classify_threat_category(text: str) -> ThreatCategory:
             "typosquat",
             "pypi",
             "npm",
-            "phishing",
-            "spearphish",
             "trojan",
             "backdoor",
             "botnet",

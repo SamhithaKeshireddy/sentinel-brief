@@ -23,6 +23,8 @@ class ThreatCategory(str, Enum):
     RANSOMWARE = "Ransomware"
     BYPASS = "Auth Bypass & PrivEsc"
     DATA_EXPOSURE = "Data Exposure"
+    PHISHING = "Phishing & Social Engineering"
+    AI_SECURITY = "AI Security & LLM Threats"
     RCE_EXPLOIT = "RCE & Exploits"
     MALWARE_SUPPLY_CHAIN = "Malware & Supply Chain"
     GENERAL = "General Advisory"

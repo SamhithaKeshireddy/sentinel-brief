@@ -101,6 +101,8 @@ function render() {
     "Ransomware",
     "Auth Bypass & PrivEsc",
     "Data Exposure",
+    "Phishing & Social Engineering",
+    "AI Security & LLM Threats",
     "RCE & Exploits",
     "Malware & Supply Chain",
     "General Advisory",

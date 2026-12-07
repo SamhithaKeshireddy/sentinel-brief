@@ -36,14 +36,24 @@ CATEGORY_SECTIONS: list[tuple[ThreatCategory, str, str]] = [
         "Data leaks, credential harvesting, exfiltration, and injection-driven data exposure.",
     ),
     (
+        ThreatCategory.PHISHING,
+        "🎣 Phishing & Social Engineering",
+        "Spearphishing, business email compromise (BEC), credential lures, and social engineering.",
+    ),
+    (
+        ThreatCategory.AI_SECURITY,
+        "🤖 AI Security & LLM Threats",
+        "Prompt injection, LLM/agent vulnerabilities, deepfakes, and AI security advisories.",
+    ),
+    (
         ThreatCategory.RCE_EXPLOIT,
         "💥 Remote Code Execution & Zero-Days",
         "RCE vulnerabilities, memory corruption flaws, and actively exploited zero-days.",
     ),
     (
         ThreatCategory.MALWARE_SUPPLY_CHAIN,
-        "🕸️ Malware, Phishing & Supply Chain",
-        "Package typosquatting, phishing loaders, trojans, and supply chain compromises.",
+        "🕸️ Malware & Supply Chain",
+        "Package typosquatting, trojans, backdoors, botnets, and supply chain compromises.",
     ),
     (
         ThreatCategory.GENERAL,

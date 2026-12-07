@@ -65,3 +65,15 @@ def test_classify_threat_category_separates_ransomware_bypass_and_exposure():
         )
         == ThreatCategory.RCE_EXPLOIT
     )
+    assert (
+        classify_threat_category(
+            "Spearphishing campaign uses fake Microsoft 365 login lures"
+        )
+        == ThreatCategory.PHISHING
+    )
+    assert (
+        classify_threat_category(
+            "Prompt injection vulnerability discovered in enterprise LLM AI agent"
+        )
+        == ThreatCategory.AI_SECURITY
+    )
