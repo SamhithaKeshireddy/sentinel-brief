@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelBrief — Threat Intelligence</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-primary: var(--color-background-primary, #0f172a);
+      --bg-secondary: var(--color-background-secondary, #1e293b);
+      --bg-tertiary: var(--color-background-tertiary, #334155);
+      --text-primary: var(--color-text-primary, #f8fafc);
+      --text-secondary: var(--color-text-secondary, #94a3b8);
+      --text-tertiary: var(--color-text-tertiary, #64748b);
+      --border-primary: var(--color-border-primary, rgba(148, 163, 184, 0.22));
+      --border-secondary: var(--color-border-secondary, rgba(148, 163, 184, 0.14));
+      --accent: var(--color-text-info, #38bdf8);
+      --accent-bg: var(--color-background-info, rgba(56, 189, 248, 0.14));
+      --danger: var(--color-text-danger, #f87171);
+      --danger-bg: var(--color-background-danger, rgba(248, 113, 113, 0.16));
+      --warning: var(--color-text-warning, #fbbf24);
+      --warning-bg: var(--color-background-warning, rgba(251, 191, 36, 0.16));
+      --success: var(--color-text-success, #34d399);
+      --success-bg: var(--color-background-success, rgba(52, 211, 153, 0.16));
+      --font: var(--font-sans, system-ui, -apple-system, Segoe UI, Roboto, sans-serif);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px 16px 24px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    button.primary {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .engine-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-primary);
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+    }
+
+    .banner {
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--accent-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-primary);
+      display: none;
+    }
+
+    .banner.error {
+      background: var(--warning-bg);
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(95px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .kpi:hover { border-color: var(--accent); }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi-value.crit { color: var(--danger); }
+    .kpi-value.high { color: var(--warning); }
+    .kpi-value.ok { color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-primary);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-color: var(--border-primary);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 12.5px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 7px;
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .sev-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .sev-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-primary);
+    }
+
+    .sev-pill.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-head:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-Critical { background: var(--danger-bg); color: var(--danger); }
+    .badge-High { background: var(--warning-bg); color: var(--warning); }
+    .badge-Medium { background: var(--accent-bg); color: var(--accent); }
+    .badge-Low { background: var(--success-bg); color: var(--success); }
+
+    .meta-tag {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-preview {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chevron {
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding-top: 3px;
+      user-select: none;
+    }
+
+    .card-body {
+      display: none;
+      padding: 0 13px 13px;
+      border-top: 1px solid var(--border-secondary);
+    }
+
+    .card.open .card-body {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin: 11px 0 5px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .rec-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .rec-list li {
+      margin-bottom: 3px;
+    }
+
+    pre.code-block {
+      margin: 4px 0 0;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-secondary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-secondary);
+      font-size: 12px;
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--bg-primary);
+    }
+
+    td.mono {
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    .qa-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .qa-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .qa-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .qa-answer {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      min-height: 54px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-primary);
+      border-radius: var(--radius);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>SentinelBrief</h1>
+        <div class="brand-sub">Cybersecurity News, CISA KEV, IOCs &amp; MITRE ATT&amp;CK</div>
+      </div>
+    </div>
+    <div class="actions">
+      <span id="enginePill" class="engine-pill">Connecting…</span>
+      <button id="btnLive" class="primary" title="Fetch live RSS feeds and CISA KEV">🔄 Refresh Live Feeds</button>
+      <button id="btnDemo" title="Load offline sample CTI articles">🧪 Load Demo</button>
+      <button id="btnExport" title="Generate Markdown daily brief">📄 Export Brief</button>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="kpis">
+    <button class="kpi" data-sev="All">
+      <div class="kpi-label">Total Briefs</div>
+      <div id="kpiTotal" class="kpi-value">0</div>
+    </button>
+    <button class="kpi" data-sev="Critical">
+      <div class="kpi-label">Critical</div>
+      <div id="kpiCritical" class="kpi-value crit">0</div>
+    </button>
+    <button class="kpi" data-sev="High">
+      <div class="kpi-label">High</div>
+      <div id="kpiHigh" class="kpi-value high">0</div>
+    </button>
+    <button class="kpi" data-sev="All">
+      <div class="kpi-label">Unique CVEs</div>
+      <div id="kpiCves" class="kpi-value ok">0</div>
+    </button>
+    <button class="kpi" data-sev="All">
+      <div class="kpi-label">Extracted IOCs</div>
+      <div id="kpiIocs" class="kpi-value">0</div>
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="news">📰 Threat News (<span id="tabCountNews">0</span>)</button>
+    <button class="tab-btn" data-tab="iocs">🔎 IOC Explorer (<span id="tabCountIocs">0</span>)</button>
+    <button class="tab-btn" data-tab="analyst">🤖 Ask the Analyst</button>
+    <button class="tab-btn" data-tab="export">📄 Markdown Report</button>
+  </div>
+
+  <section id="panel-news">
+    <div class="filters">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search CVE, vendor, IP, domain, or keyword…" />
+      <select id="sourceSelect">
+        <option value="All">All Sources</option>
+      </select>
+      <div class="sev-pills" id="sevPills">
+        <button class="sev-pill active" data-sev="All">All</button>
+        <button class="sev-pill" data-sev="Critical">Critical</button>
+        <button class="sev-pill" data-sev="High">High</button>
+        <button class="sev-pill" data-sev="Medium">Medium</button>
+        <button class="sev-pill" data-sev="Low">Low</button>
+      </div>
+    </div>
+    <div id="cardsContainer" class="cards"></div>
+  </section>
+
+  <section id="panel-iocs" class="hidden">
+    <div class="filters">
+      <input id="iocFilterInput" class="search-input" type="text" placeholder="Filter IOCs by value, type (CVE, IPv4, Domain, SHA256), or source…" />
+    </div>
+    <div id="iocTableWrap"></div>
+  </section>
+
+  <section id="panel-analyst" class="hidden">
+    <div class="qa-box">
+      <div class="qa-prompts">
+        <button class="chip qa-chip" data-q="Which vulnerabilities are actively exploited or in CISA KEV?">CISA KEV threats</button>
+        <button class="chip qa-chip" data-q="Which threats affect Fortinet, Windows, or Active Directory?">Fortinet &amp; AD impact</button>
+        <button class="chip qa-chip" data-q="What are the top remediation actions we should take first?">Top patch priorities</button>
+      </div>
+      <div class="qa-row">
+        <input id="qaInput" class="search-input" type="text" placeholder="Ask a question grounded in your collected threat intelligence…" />
+        <button id="btnAsk" class="primary">Ask Analyst</button>
+      </div>
+      <div id="qaAnswer" class="qa-answer">Ask a question above to query your collected threat briefs.</div>
+    </div>
+  </section>
+
+  <section id="panel-export" class="hidden">
+    <div class="actions" style="margin-bottom: 10px;">
+      <button id="btnCopyReport" class="primary">📋 Copy Markdown</button>
+      <span id="exportPathLabel" class="meta-tag"></span>
+    </div>
+    <pre id="exportPreview" class="code-block">Click "Export Brief" in the header to generate a Markdown CTI report.</pre>
+  </section>
+
+  <script type="module">
+    /*__MCP_EXT_APPS_BUNDLE__*/
+
+    const { App, applyDocumentTheme, applyHostStyleVariables } = window.__MCP_EXT_APPS__;
+
+    const state = {
+      briefs: [],
+      stats: { total: 0, Critical: 0, High: 0, Medium: 0, Low: 0, cves: 0, iocs: 0 },
+      sources: [],
+      engine: "Offline Deterministic",
+      severity: "All",
+      source: "All",
+      query: "",
+      activeTab: "news",
+      expandedIds: new Set(),
+      hostCaps: {},
+      latestMarkdown: "",
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showBanner(msg, isError = false) {
+      const b = el("banner");
+      if (!msg) {
+        b.className = "banner";
+        b.textContent = "";
+        return;
+      }
+      b.textContent = msg;
+      b.className = isError ? "banner visible error" : "banner visible";
+    }
+
+    function setBusy(busy) {
+      el("btnLive").disabled = busy;
+      el("btnDemo").disabled = busy;
+      el("btnExport").disabled = busy;
+      el("btnAsk").disabled = busy;
+    }
+
+    async function copyText(text, label = "Copied") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showBanner(`${label} to clipboard.`);
+      } catch {
+        showBanner("Clipboard copy blocked by browser.", true);
+      }
+    }
+
+    function applyPayload(payload) {
+      if (!payload || typeof payload !== "object") return;
+      state.briefs = Array.isArray(payload.briefs) ? payload.briefs : [];
+      state.stats = payload.stats || state.stats;
+      state.sources = Array.isArray(payload.sources) ? payload.sources : [];
+      state.engine = payload.engine || state.engine;
+      if (typeof payload.severity === "string") state.severity = payload.severity;
+      if (typeof payload.source === "string") state.source = payload.source;
+      if (typeof payload.query === "string") {
+        state.query = payload.query;
+        if (el("searchInput").value !== payload.query) {
+          el("searchInput").value = payload.query;
+        }
+      }
+
+      if (payload.errors && payload.errors.length > 0) {
+        showBanner(`${payload.status_message || ""} Feed warnings: ${payload.errors.join("; ")}`.trim(), true);
+      } else if (payload.status_message) {
+        showBanner(payload.status_message, false);
+      }
+      renderAll();
+    }
+
+    function renderKpis() {
+      el("enginePill").textContent = state.engine;
+      el("kpiTotal").textContent = state.stats.total ?? 0;
+      el("kpiCritical").textContent = state.stats.Critical ?? 0;
+      el("kpiHigh").textContent = state.stats.High ?? 0;
+      el("kpiCves").textContent = state.stats.cves ?? 0;
+      el("kpiIocs").textContent = state.stats.iocs ?? 0;
+      el("tabCountNews").textContent = state.briefs.length;
+    }
+
+    function renderFilters() {
+      const select = el("sourceSelect");
+      const current = state.source || "All";
+      select.innerHTML = '<option value="All">All Sources</option>' +
+        state.sources.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      select.value = state.sources.includes(current) || current === "All" ? current : "All";
+
+      document.querySelectorAll("#sevPills .sev-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sev === state.severity);
+      });
+    }
+
+    function renderCards() {
+      const container = el("cardsContainer");
+      if (!state.briefs.length) {
+        container.innerHTML = '<div class="empty">No threat intelligence briefs match your current filters. Click <strong>Refresh Live Feeds</strong> or <strong>Load Demo</strong> above.</div>';
+        return;
+      }
+
+      const canMessage = Boolean(state.hostCaps?.message);
+      const canOpenLink = state.hostCaps?.openLinks !== false;
+
+      container.innerHTML = state.briefs.map((b, idx) => {
+        const isOpen = state.expandedIds.has(b.article_id) || (idx === 0 && state.expandedIds.size === 0 && b.severity === "Critical");
+        const cveBadges = (b.iocs?.cves || []).slice(0, 3).map((c) => `<span class="chip" data-copy="${esc(c)}">${esc(c)}</span>`).join("");
+        const mitreHtml = (b.mitre_techniques || []).map((t) => `<span class="chip" title="${esc(t.tactic)}">${esc(t.technique_id)} · ${esc(t.name)}</span>`).join("");
+        const stackHtml = (b.matched_watchlist || []).map((w) => `<span class="chip">${esc(w)}</span>`).join("");
+
+        const iocChips = [];
+        for (const cve of b.iocs?.cves || []) iocChips.push({ type: "CVE", val: cve });
+        for (const ip of b.iocs?.ipv4 || []) iocChips.push({ type: "IP", val: ip });
+        for (const dom of b.iocs?.domains || []) iocChips.push({ type: "Domain", val: dom });
+        for (const h of b.iocs?.sha256 || []) iocChips.push({ type: "SHA256", val: h });
+        for (const h of b.iocs?.md5 || []) iocChips.push({ type: "MD5", val: h });
+
+        const recsHtml = (b.recommendations || []).map((r) => `<li>${esc(r)}</li>`).join("");
+
+        return `
+          <article class="card ${isOpen ? "open" : ""}" data-id="${esc(b.article_id)}">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-badges">
+                  <span class="badge badge-${esc(b.severity)}">${esc(b.severity)} · ${esc(b.risk_score)}/100</span>
+                  <span class="meta-tag">${esc(b.source)}</span>
+                  <span class="meta-tag">${esc(b.published_at || "Recent")}</span>
+                  ${cveBadges}
+                </div>
+                <h2 class="card-title">${esc(b.title)}</h2>
+                <p class="card-preview">${esc(b.summary)}</p>
+              </div>
+              <div class="chevron">${isOpen ? "▲" : "▼"}</div>
+            </div>
+            <div class="card-body">
+              <div class="section-title">Threat Actor / Malware</div>
+              <div>${esc(b.threat_actor_or_malware || "Unattributed")}</div>
+
+              ${stackHtml ? `<div class="section-title">Matched Tech Stack</div><div class="chip-row">${stackHtml}</div>` : ""}
+              ${mitreHtml ? `<div class="section-title">MITRE ATT&amp;CK Mapping</div><div class="chip-row">${mitreHtml}</div>` : ""}
+              ${recsHtml ? `<div class="section-title">Recommended Actions</div><ul class="rec-list">${recsHtml}</ul>` : ""}
+
+              ${iocChips.length ? `
+                <div class="section-title">Extracted IOCs (click to copy)</div>
+                <div class="chip-row">
+                  ${iocChips.map((i) => `<button class="chip" data-copy="${esc(i.val)}" title="Copy ${esc(i.type)}">${esc(i.type)}: ${esc(i.val)}</button>`).join("")}
+                </div>` : ""}
+
+              ${b.sigma_rule ? `
+                <div class="section-title">Starter Sigma Hunt Rule</div>
+                <pre class="code-block">${esc(b.sigma_rule)}</pre>` : ""}
+
+              <div class="card-footer">
+                ${canOpenLink && b.url ? `<button class="btn-open-url" data-url="${esc(b.url)}">🔗 Open Source Advisory</button>` : ""}
+                ${b.sigma_rule ? `<button class="btn-copy-sigma" data-sigma="${esc(b.sigma_rule)}">📋 Copy Sigma Rule</button>` : ""}
+                ${canMessage ? `<button class="primary btn-ask-chat" data-title="${esc(b.title)}" data-cves="${esc((b.iocs?.cves || []).join(", "))}">💬 Deep-Dive in Chat</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function collectIocRows() {
+      const rows = [];
+      for (const b of state.briefs) {
+        const pushAll = (arr, kind) => {
+          for (const val of arr || []) {
+            rows.push({ type: kind, value: val, severity: b.severity, source: b.source, title: b.title });
+          }
+        };
+        pushAll(b.iocs?.cves, "CVE");
+        pushAll(b.iocs?.ipv4, "IPv4");
+        pushAll(b.iocs?.domains, "Domain");
+        pushAll(b.iocs?.urls, "URL");
+        pushAll(b.iocs?.sha256, "SHA256");
+        pushAll(b.iocs?.md5, "MD5");
+      }
+      return rows;
+    }
+
+    function renderIocTable() {
+      const allRows = collectIocRows();
+      el("tabCountIocs").textContent = allRows.length;
+      const q = el("iocFilterInput").value.trim().toLowerCase();
+      const rows = q
+        ? allRows.filter((r) => `${r.type} ${r.value} ${r.severity} ${r.source}`.toLowerCase().includes(q))
+        : allRows;
+
+      const wrap = el("iocTableWrap");
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="empty">No IOCs match this filter.</div>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Indicator (click to copy)</th><th>Severity</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            ${rows.slice(0, 150).map((r) => `
+              <tr>
+                <td><strong>${esc(r.type)}</strong></td>
+                <td class="mono"><button class="chip" data-copy="${esc(r.value)}">${esc(r.value)}</button></td>
+                <td><span class="badge badge-${esc(r.severity)}">${esc(r.severity)}</span></td>
+                <td>${esc(r.source)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderFilters();
+      renderCards();
+      renderIocTable();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["news", "iocs", "analyst", "export"].forEach((name) => {
+        el(`panel-${name}`).classList.toggle("hidden", name !== tabName);
+      });
+    }
+
+    const app = new App({ name: "SentinelBrief", version: "0.1.0" }, {});
+
+    async function callTool(name, args = {}) {
+      setBusy(true);
+      try {
+        const res = await app.callServerTool({ name, arguments: args });
+        if (res?.isError) {
+          const msg = res?.content?.[0]?.text || `Tool ${name} failed.`;
+          showBanner(msg, true);
+          return null;
+        }
+        return res;
+      } catch (err) {
+        showBanner(err?.message || `Error calling ${name}`, true);
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function refreshFeeds(mode) {
+      showBanner(mode === "live" ? "Fetching live cybersecurity RSS feeds & CISA KEV…" : "Loading demo CTI briefs…");
+      const res = await callTool("app_refresh_feeds", { mode });
+      if (res?.structuredContent) applyPayload(res.structuredContent);
+    }
+
+    async function runQuery() {
+      const res = await callTool("app_query_briefs", {
+        search: state.query,
+        severity: state.severity,
+        source: state.source,
+      });
+      if (res?.structuredContent) applyPayload(res.structuredContent);
+    }
+
+    async function askAnalyst(q) {
+      const clean = q.trim();
+      if (!clean) return;
+      el("qaAnswer").textContent = "Analyzing collected threat intelligence…";
+      const res = await callTool("app_ask_analyst", { question: clean });
+      if (res?.structuredContent?.answer) {
+        el("qaAnswer").textContent = res.structuredContent.answer;
+      }
+    }
+
+    async function exportMarkdown() {
+      const res = await callTool("app_export_report", {});
+      if (res?.structuredContent?.markdown) {
+        state.latestMarkdown = res.structuredContent.markdown;
+        el("exportPreview").textContent = state.latestMarkdown;
+        el("exportPathLabel").textContent = `Saved to: ${res.structuredContent.path || ""}`;
+        switchTab("export");
+        showBanner("Generated daily Markdown CTI report.");
+      }
+    }
+
+    // Wire UI interactions
+    el("btnLive").addEventListener("click", () => refreshFeeds("live"));
+    el("btnDemo").addEventListener("click", () => refreshFeeds("demo"));
+    el("btnExport").addEventListener("click", exportMarkdown);
+    el("btnCopyReport").addEventListener("click", () => {
+      if (state.latestMarkdown) copyText(state.latestMarkdown, "Markdown report copied");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".kpi").forEach((card) => {
+      card.addEventListener("click", () => {
+        state.severity = card.dataset.sev || "All";
+        switchTab("news");
+        runQuery();
+      });
+    });
+
+    let searchTimer = null;
+    el("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runQuery, 250);
+    });
+
+    el("sourceSelect").addEventListener("change", (e) => {
+      state.source = e.target.value;
+      runQuery();
+    });
+
+    el("sevPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sev-pill");
+      if (!btn) return;
+      state.severity = btn.dataset.sev;
+      runQuery();
+    });
+
+    el("iocFilterInput").addEventListener("input", renderIocTable);
+
+    el("cardsContainer").addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        e.stopPropagation();
+        await copyText(copyBtn.dataset.copy, "Indicator copied");
+        return;
+      }
+      const sigmaBtn = e.target.closest(".btn-copy-sigma");
+      if (sigmaBtn) {
+        e.stopPropagation();
+        await copyText(sigmaBtn.dataset.sigma, "Sigma rule copied");
+        return;
+      }
+      const urlBtn = e.target.closest(".btn-open-url");
+      if (urlBtn) {
+        e.stopPropagation();
+        await app.openLink({ url: urlBtn.dataset.url });
+        return;
+      }
+      const chatBtn = e.target.closest(".btn-ask-chat");
+      if (chatBtn) {
+        e.stopPropagation();
+        const cveNote = chatBtn.dataset.cves ? ` (CVEs: ${chatBtn.dataset.cves})` : "";
+        await app.sendMessage({
+          role: "user",
+          content: [{ type: "text", text: `Give me a deeper defensive breakdown and hunting checklist for: ${chatBtn.dataset.title}${cveNote}` }],
+        });
+        showBanner("Sent follow-up analysis request to chat.");
+        return;
+      }
+      const head = e.target.closest(".card-head");
+      if (head) {
+        const card = head.closest(".card");
+        const id = card.dataset.id;
+        if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+        else state.expandedIds.add(id);
+        card.classList.toggle("open");
+        head.querySelector(".chevron").textContent = card.classList.contains("open") ? "▲" : "▼";
+      }
+    });
+
+    el("iocTableWrap").addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) await copyText(copyBtn.dataset.copy, "Indicator copied");
+    });
+
+    el("btnAsk").addEventListener("click", () => askAnalyst(el("qaInput").value));
+    el("qaInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askAnalyst(el("qaInput").value);
+    });
+    document.querySelectorAll(".qa-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        el("qaInput").value = chip.dataset.q;
+        askAnalyst(chip.dataset.q);
+      });
+    });
+
+    // Register MCP App lifecycle handlers BEFORE connect()
+    app.ontoolinput = ({ arguments: args }) => {
+      if (args?.query) {
+        state.query = args.query;
+        el("searchInput").value = args.query;
+      }
+      showBanner("Loading SentinelBrief threat intelligence…");
+    };
+
+    app.ontoolresult = (result) => {
+      if (result?.structuredContent) {
+        applyPayload(result.structuredContent);
+      }
+    };
+
+    app.ontoolcancelled = () => {
+      setBusy(false);
+      showBanner("Tool execution cancelled.", true);
+    };
+
+    app.onhostcontextchanged = (ctx) => {
+      if (ctx?.theme) applyDocumentTheme(ctx.theme);
+      if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    };
+
+    await app.connect();
+    state.hostCaps = app.getHostCapabilities() || {};
+    const ctx = app.getHostContext();
+    if (ctx?.theme) applyDocumentTheme(ctx.theme);
+    if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  </script>
+</body>
+</html>

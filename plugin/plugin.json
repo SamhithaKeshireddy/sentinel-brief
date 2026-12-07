@@ -1,0 +1,14 @@
+{
+  "name": "sentinel-brief",
+  "displayName": "SentinelBrief",
+  "version": "0.1.0",
+  "description": "Interactive cybersecurity threat intelligence plugin: browse live security news, CISA KEV advisories, extracted IOCs, MITRE ATT&CK mappings, and Sigma hunt rules.",
+  "logo": "assets/logo.svg",
+  "author": "Samhitha Keshireddy",
+  "repository": "https://github.com/SamhithaKeshireddy/sentinel-brief",
+  "suggestedPrompts": [
+    "Open SentinelBrief and show the latest cybersecurity news",
+    "Refresh live threat feeds and highlight Critical CISA KEV advisories",
+    "Search SentinelBrief for Fortinet or Active Directory threats"
+  ]
+}

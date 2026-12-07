@@ -88,6 +88,14 @@ sentinel-brief stats
 streamlit run app.py
 ```
 
+### 5. Use as an Antigravity MCP App Plugin
+
+SentinelBrief ships with an Antigravity plugin bundle in [`plugin/`](plugin/) and an MCP App server (`sentinel_brief.mcp_app`) exposing `open_threat_intel` with sidebar (`global`) and side-pane (`aux_pane`) entrypoints:
+
+1. Copy `plugin/` to `~/.gemini/config/plugins/sentinel-brief/`.
+2. Copy `plugin/mcp_config.example.json` to `~/.gemini/config/plugins/sentinel-brief/mcp_config.json` and set the absolute path to your `.venv` Python executable and repo root.
+3. Click **SentinelBrief** in the Antigravity sidebar or side-pane `+` menu to browse live news, filter IOCs, copy Sigma rules, and query the analyst.
+
 ---
 
 ## Running Tests
@@ -116,10 +124,13 @@ sentinel-brief/
 │   ├── exporter.py               # Markdown CTI brief generator
 │   ├── ingest.py                 # RSS + CISA KEV ingestion
 │   ├── ioc_extractor.py          # Defang-aware IOC parser
+│   ├── mcp_app.py                # MCP App server & interactive plugin UI backend
 │   ├── models.py                 # Pydantic schemas
 │   ├── pipeline.py               # End-to-end orchestration
 │   ├── scorer.py                 # Risk & watchlist scorer
-│   └── storage.py                # SQLite persistence & search
+│   ├── storage.py                # SQLite persistence & search
+│   └── ui/                       # Self-contained MCP App HTML & ext-apps bundle
+├── plugin/                       # Antigravity plugin manifest, icon, skill & MCP config template
 ├── tests/                        # Unit & integration tests
 ├── app.py                        # Streamlit web dashboard
 └── pyproject.toml
