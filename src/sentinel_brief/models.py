@@ -17,6 +17,17 @@ class Severity(str, Enum):
     LOW = "Low"
 
 
+class ThreatCategory(str, Enum):
+    """Operational threat category for sectioned triage views."""
+
+    RANSOMWARE = "Ransomware"
+    BYPASS = "Auth Bypass & PrivEsc"
+    DATA_EXPOSURE = "Data Exposure"
+    RCE_EXPLOIT = "RCE & Exploits"
+    MALWARE_SUPPLY_CHAIN = "Malware & Supply Chain"
+    GENERAL = "General Advisory"
+
+
 class ExtractedIOCs(BaseModel):
     """Structured Indicators of Compromise extracted from threat text."""
 
@@ -73,6 +84,7 @@ class ThreatBrief(BaseModel):
     source: str
     also_reported_by: list[str] = Field(default_factory=list)
     category: str
+    threat_category: ThreatCategory | None = None
     published_at: str
     severity: Severity
     risk_score: int = Field(ge=0, le=100)

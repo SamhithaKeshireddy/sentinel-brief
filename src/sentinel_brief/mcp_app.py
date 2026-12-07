@@ -63,28 +63,41 @@ def _build_payload(
     query: str = "",
     severity: str = "All",
     source: str = "All",
+    threat_category: str = "All",
     status_message: str = "",
     errors: list[str] | None = None,
 ) -> dict[str, Any]:
     all_briefs = storage.list_briefs(limit=200) if briefs is None else briefs
     sources = sorted({b.source for b in storage.list_briefs(limit=200)})
+    categories = sorted(
+        {b.threat_category.value for b in storage.list_briefs(limit=200) if b.threat_category}
+    )
 
     filtered = all_briefs
     if severity and severity != "All":
         filtered = [b for b in filtered if b.severity.value == severity]
     if source and source != "All":
         filtered = [b for b in filtered if b.source == source]
+    if threat_category and threat_category != "All":
+        filtered = [
+            b
+            for b in filtered
+            if (b.threat_category.value if b.threat_category else "General Advisory")
+            == threat_category
+        ]
 
     return {
         "briefs": [_serialize_brief(b) for b in filtered[:60]],
         "total_matching": len(filtered),
         "stats": storage.stats(),
         "sources": sources,
+        "categories": categories,
         "engine": _engine_label(settings),
         "has_gemini_key": bool(settings.gemini_api_key),
         "query": query,
         "severity": severity,
         "source": source,
+        "threat_category": threat_category,
         "status_message": status_message,
         "errors": errors or [],
     }
@@ -244,6 +257,7 @@ def app_query_briefs(
     search: str = "",
     severity: str = "All",
     source: str = "All",
+    threat_category: str = "All",
 ) -> CallToolResult:
     """App-only tool for interactive filtering in the UI."""
     settings = _get_settings()
@@ -256,6 +270,7 @@ def app_query_briefs(
         query=search,
         severity=severity,
         source=source,
+        threat_category=threat_category,
     )
     return CallToolResult(
         content=[TextContent(type="text", text=f"Found {payload['total_matching']} matching brief(s).")],

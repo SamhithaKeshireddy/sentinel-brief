@@ -7,6 +7,7 @@ import sqlite3
 from pathlib import Path
 
 from sentinel_brief.models import ThreatBrief
+from sentinel_brief.scorer import classify_threat_category
 
 
 class ThreatStorage:
@@ -91,7 +92,15 @@ class ThreatStorage:
                 """,
                 (limit,),
             ).fetchall()
-        return [ThreatBrief.model_validate_json(row["payload_json"]) for row in rows]
+        briefs: list[ThreatBrief] = []
+        for row in rows:
+            brief = ThreatBrief.model_validate_json(row["payload_json"])
+            if brief.threat_category is None:
+                brief.threat_category = classify_threat_category(
+                    f"{brief.title}\n{brief.summary}"
+                )
+            briefs.append(brief)
+        return briefs
 
     def search(self, query: str) -> list[ThreatBrief]:
         """Search briefs across title, summary, CVEs, IOCs, and MITRE tags."""

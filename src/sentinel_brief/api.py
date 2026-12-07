@@ -28,6 +28,7 @@ def _payload(
     search: str = "",
     severity: str = "All",
     source: str = "All",
+    category: str = "All",
 ) -> dict[str, Any]:
     briefs = storage.search(search) if search.strip() else storage.list_briefs(limit=200)
     sources = sorted({b.source for b in storage.list_briefs(limit=200)})
@@ -35,6 +36,12 @@ def _payload(
         briefs = [b for b in briefs if b.severity.value == severity]
     if source and source != "All":
         briefs = [b for b in briefs if b.source == source]
+    if category and category != "All":
+        briefs = [
+            b
+            for b in briefs
+            if (b.threat_category.value if b.threat_category else "General Advisory") == category
+        ]
     return {
         "briefs": [b.model_dump(mode="json") for b in briefs[:60]],
         "total_matching": len(briefs),
@@ -58,7 +65,10 @@ async def list_briefs(request: Request) -> JSONResponse:
     search = request.query_params.get("search", "")
     severity = request.query_params.get("severity", "All")
     source = request.query_params.get("source", "All")
-    return JSONResponse(_payload(storage, settings, search=search, severity=severity, source=source))
+    category = request.query_params.get("category", "All")
+    return JSONResponse(
+        _payload(storage, settings, search=search, severity=severity, source=source, category=category)
+    )
 
 
 async def refresh_feeds(request: Request) -> JSONResponse:

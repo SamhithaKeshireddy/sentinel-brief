@@ -5,7 +5,91 @@ from __future__ import annotations
 import re
 
 from sentinel_brief.config import Settings
-from sentinel_brief.models import ExtractedIOCs, RawArticle, Severity
+from sentinel_brief.models import ExtractedIOCs, RawArticle, Severity, ThreatCategory
+
+
+def classify_threat_category(text: str) -> ThreatCategory:
+    """Classify a threat advisory into an operational triage category."""
+    # Ignore CISA KEV's boilerplate when ransomware use is Unknown
+    cleaned = re.sub(
+        r"known ransomware campaign use:\s*unknown",
+        "",
+        text.lower(),
+    )
+
+    if "known ransomware campaign use: known" in cleaned or any(
+        kw in cleaned
+        for kw in ("ransomware", "lockbit", "blackcat", "akira", "clop", "extortion")
+    ):
+        return ThreatCategory.RANSOMWARE
+
+    if any(
+        kw in cleaned
+        for kw in (
+            "authentication bypass",
+            "auth bypass",
+            "incorrect authorization",
+            "improper preservation of permissions",
+            "incorrect permission",
+            "privilege escalation",
+            "privesc",
+            "bypass",
+        )
+    ):
+        return ThreatCategory.BYPASS
+
+    if any(
+        kw in cleaned
+        for kw in (
+            "data exposure",
+            "data breach",
+            "data leak",
+            "info-stealer",
+            "stealer",
+            "exfiltrat",
+            "information disclosure",
+            "xml injection",
+            "sql injection",
+            "harvests cloud credentials",
+        )
+    ):
+        return ThreatCategory.DATA_EXPOSURE
+
+    if any(
+        kw in cleaned
+        for kw in (
+            "remote code execution",
+            " rce",
+            "rce ",
+            "code execution",
+            "buffer overflow",
+            "type-confusion",
+            "zero-day",
+            "0-day",
+            "command injection",
+            "arbitrary code",
+        )
+    ):
+        return ThreatCategory.RCE_EXPLOIT
+
+    if any(
+        kw in cleaned
+        for kw in (
+            "supply chain",
+            "typosquat",
+            "pypi",
+            "npm",
+            "phishing",
+            "spearphish",
+            "trojan",
+            "backdoor",
+            "botnet",
+            "malware",
+        )
+    ):
+        return ThreatCategory.MALWARE_SUPPLY_CHAIN
+
+    return ThreatCategory.GENERAL
 
 
 def _contains_term(text_lower: str, term: str) -> bool:

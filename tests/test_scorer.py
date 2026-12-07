@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from sentinel_brief.config import load_settings
-from sentinel_brief.models import ExtractedIOCs, RawArticle, Severity
-from sentinel_brief.scorer import score_article
+from sentinel_brief.models import ExtractedIOCs, RawArticle, Severity, ThreatCategory
+from sentinel_brief.scorer import classify_threat_category, score_article
 
 
 def test_kev_and_watchlist_match_produces_critical_score():
@@ -40,3 +40,28 @@ def test_low_signal_news_scores_low_or_medium():
     assert score < 40
     assert severity == Severity.LOW
     assert matched == []
+
+
+def test_classify_threat_category_separates_ransomware_bypass_and_exposure():
+    assert (
+        classify_threat_category("LockBit ransomware targets Active Directory")
+        == ThreatCategory.RANSOMWARE
+    )
+    assert (
+        classify_threat_category(
+            "Fortinet FortiOS Incorrect Authorization and Authentication Bypass. Known ransomware campaign use: Unknown."
+        )
+        == ThreatCategory.BYPASS
+    )
+    assert (
+        classify_threat_category(
+            "Info-stealer campaign exfiltrates cloud credentials and causes data exposure"
+        )
+        == ThreatCategory.DATA_EXPOSURE
+    )
+    assert (
+        classify_threat_category(
+            "OpenSSL Remote Code Execution buffer overflow flaw"
+        )
+        == ThreatCategory.RCE_EXPLOIT
+    )

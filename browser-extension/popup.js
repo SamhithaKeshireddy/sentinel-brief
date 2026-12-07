@@ -80,11 +80,14 @@ function render() {
 
   const q = el("searchInput").value.trim().toLowerCase();
   const sev = el("sevSelect").value;
+  const cat = el("catSelect").value;
 
   const filtered = state.briefs.filter((b) => {
+    const bCat = b.threat_category || "General Advisory";
     if (sev !== "All" && b.severity !== sev) return false;
+    if (cat !== "All" && bCat !== cat) return false;
     if (!q) return true;
-    const blob = `${b.title} ${b.summary} ${b.source} ${(b.iocs?.cves || []).join(" ")}`.toLowerCase();
+    const blob = `${b.title} ${b.summary} ${b.source} ${bCat} ${(b.iocs?.cves || []).join(" ")}`.toLowerCase();
     return blob.includes(q);
   });
 
@@ -94,15 +97,33 @@ function render() {
     return;
   }
 
-  list.innerHTML = filtered
-    .slice(0, 30)
-    .map((b) => {
+  const ORDER = [
+    "Ransomware",
+    "Auth Bypass & PrivEsc",
+    "Data Exposure",
+    "RCE & Exploits",
+    "Malware & Supply Chain",
+    "General Advisory",
+  ];
+  const groups = new Map();
+  for (const c of ORDER) groups.set(c, []);
+  for (const b of filtered.slice(0, 40)) {
+    const c = b.threat_category || "General Advisory";
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(b);
+  }
+
+  const chunks = [];
+  for (const [groupName, items] of groups.entries()) {
+    if (!items.length) continue;
+    chunks.push(`<div class="source" style="font-weight:700;padding:4px 2px 0;text-transform:uppercase;">${esc(groupName)} (${items.length})</div>`);
+    for (const b of items) {
       const cves = (b.iocs?.cves || []).slice(0, 3);
       const mitre = (b.mitre_techniques || []).slice(0, 2);
       const also = (b.also_reported_by || []).length
         ? ` · +${b.also_reported_by.length} source`
         : "";
-      return `
+      chunks.push(`
       <article class="card">
         <div class="badges">
           <span class="badge badge-${esc(b.severity)}">${esc(b.severity)} · ${esc(b.risk_score)}</span>
@@ -118,9 +139,10 @@ function render() {
         <div class="card-actions">
           <a href="${esc(b.url)}" target="_blank" rel="noreferrer">Open Advisory ↗</a>
         </div>
-      </article>`;
-    })
-    .join("");
+      </article>`);
+    }
+  }
+  list.innerHTML = chunks.join("");
 }
 
 async function loadData(triggerRefresh = false) {
@@ -158,6 +180,7 @@ async function loadData(triggerRefresh = false) {
 
 el("btnRefresh").addEventListener("click", () => loadData(true));
 el("searchInput").addEventListener("input", render);
+el("catSelect").addEventListener("change", render);
 el("sevSelect").addEventListener("change", render);
 
 el("feedList").addEventListener("click", async (e) => {

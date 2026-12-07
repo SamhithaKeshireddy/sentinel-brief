@@ -19,7 +19,7 @@ from sentinel_brief.models import (
     Severity,
     ThreatBrief,
 )
-from sentinel_brief.scorer import score_article
+from sentinel_brief.scorer import classify_threat_category, score_article
 
 logger = logging.getLogger(__name__)
 
@@ -254,6 +254,7 @@ def analyze_article(
     combined_text = f"{article.title}\n{article.content}"
     iocs = extract_iocs(combined_text, source_url=article.url)
     risk_score, severity, matched_watchlist = score_article(article, iocs, settings)
+    threat_category = classify_threat_category(combined_text)
 
     if prefer_ai and settings.gemini_api_key:
         try:
@@ -270,6 +271,7 @@ def analyze_article(
                 url=article.url,
                 source=article.source,
                 category=article.category,
+                threat_category=threat_category,
                 published_at=article.published_at,
                 severity=severity,
                 risk_score=risk_score,
@@ -301,6 +303,7 @@ def analyze_article(
         url=article.url,
         source=article.source,
         category=article.category,
+        threat_category=threat_category,
         published_at=article.published_at,
         severity=severity,
         risk_score=risk_score,

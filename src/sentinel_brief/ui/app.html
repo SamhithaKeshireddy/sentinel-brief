@@ -535,6 +535,9 @@
   <section id="panel-news">
     <div class="filters">
       <input id="searchInput" class="search-input" type="text" placeholder="Search CVE, vendor, IP, domain, or keyword…" />
+      <select id="categorySelect">
+        <option value="All">All Categories</option>
+      </select>
       <select id="sourceSelect">
         <option value="All">All Sources</option>
       </select>
@@ -588,9 +591,11 @@
       briefs: [],
       stats: { total: 0, Critical: 0, High: 0, Medium: 0, Low: 0, cves: 0, iocs: 0 },
       sources: [],
+      categories: [],
       engine: "Offline Deterministic",
       severity: "All",
       source: "All",
+      threat_category: "All",
       query: "",
       activeTab: "news",
       expandedIds: new Set(),
@@ -641,9 +646,11 @@
       state.briefs = Array.isArray(payload.briefs) ? payload.briefs : [];
       state.stats = payload.stats || state.stats;
       state.sources = Array.isArray(payload.sources) ? payload.sources : [];
+      state.categories = Array.isArray(payload.categories) ? payload.categories : [];
       state.engine = payload.engine || state.engine;
       if (typeof payload.severity === "string") state.severity = payload.severity;
       if (typeof payload.source === "string") state.source = payload.source;
+      if (typeof payload.threat_category === "string") state.threat_category = payload.threat_category;
       if (typeof payload.query === "string") {
         state.query = payload.query;
         if (el("searchInput").value !== payload.query) {
@@ -670,6 +677,12 @@
     }
 
     function renderFilters() {
+      const catSelect = el("categorySelect");
+      const currentCat = state.threat_category || "All";
+      catSelect.innerHTML = '<option value="All">All Categories</option>' +
+        state.categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      catSelect.value = state.categories.includes(currentCat) || currentCat === "All" ? currentCat : "All";
+
       const select = el("sourceSelect");
       const current = state.source || "All";
       select.innerHTML = '<option value="All">All Sources</option>' +
@@ -691,7 +704,32 @@
       const canMessage = Boolean(state.hostCaps?.message);
       const canOpenLink = state.hostCaps?.openLinks !== false;
 
-      container.innerHTML = state.briefs.map((b, idx) => {
+      const CATEGORY_ORDER = [
+        "Ransomware",
+        "Auth Bypass & PrivEsc",
+        "Data Exposure",
+        "RCE & Exploits",
+        "Malware & Supply Chain",
+        "General Advisory",
+      ];
+      const CATEGORY_ICONS = {
+        "Ransomware": "🔒",
+        "Auth Bypass & PrivEsc": "🔓",
+        "Data Exposure": "📂",
+        "RCE & Exploits": "💥",
+        "Malware & Supply Chain": "🕸️",
+        "General Advisory": "📋",
+      };
+
+      const grouped = new Map();
+      for (const cat of CATEGORY_ORDER) grouped.set(cat, []);
+      for (const b of state.briefs) {
+        const cat = b.threat_category || "General Advisory";
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(b);
+      }
+
+      const renderCard = (b, idx) => {
         const isOpen = state.expandedIds.has(b.article_id) || (idx === 0 && state.expandedIds.size === 0 && b.severity === "Critical");
         const cveBadges = (b.iocs?.cves || []).slice(0, 3).map((c) => `<span class="chip" data-copy="${esc(c)}">${esc(c)}</span>`).join("");
         const mitreHtml = (b.mitre_techniques || []).map((t) => `<span class="chip" title="${esc(t.tactic)}">${esc(t.technique_id)} · ${esc(t.name)}</span>`).join("");
@@ -752,7 +790,19 @@
             </div>
           </article>
         `;
-      }).join("");
+      };
+
+      const sectionsHtml = [];
+      let globalIdx = 0;
+      for (const [cat, items] of grouped.entries()) {
+        if (!items.length) continue;
+        const icon = CATEGORY_ICONS[cat] || "📋";
+        sectionsHtml.push(`<div class="section-title" style="margin-top:10px;">${icon} ${esc(cat)} (${items.length})</div>`);
+        for (const item of items) {
+          sectionsHtml.push(renderCard(item, globalIdx++));
+        }
+      }
+      container.innerHTML = sectionsHtml.join("");
     }
 
     function collectIocRows() {
@@ -853,6 +903,7 @@
         search: state.query,
         severity: state.severity,
         source: state.source,
+        threat_category: state.threat_category,
       });
       if (res?.structuredContent) applyPayload(res.structuredContent);
     }
@@ -903,6 +954,11 @@
       state.query = e.target.value;
       clearTimeout(searchTimer);
       searchTimer = setTimeout(runQuery, 250);
+    });
+
+    el("categorySelect").addEventListener("change", (e) => {
+      state.threat_category = e.target.value;
+      runQuery();
     });
 
     el("sourceSelect").addEventListener("change", (e) => {
