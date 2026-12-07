@@ -32,7 +32,7 @@ flowchart LR
 
 ## Features
 
-- **Multi-source ingestion & deduplication:** Fetches security RSS feeds (The Hacker News, BleepingComputer, CISA Advisories, Krebs on Security) and the CISA Known Exploited Vulnerabilities (KEV) catalog. Strips URL tracking parameters (`utm_*`, `fbclid`, `gclid`) and merges cross-outlet duplicates sharing a CVE or high headline token similarity.
+- **Multi-source ingestion & deduplication:** Fetches security RSS feeds (The Hacker News, BleepingComputer, SANS ISC, Microsoft MSRC, Krebs on Security) and the CISA Known Exploited Vulnerabilities (KEV) catalog. Strips URL tracking parameters (`utm_*`, `fbclid`, `gclid`) and merges cross-outlet duplicates sharing a CVE or high headline token similarity.
 - **Defang-aware IOC extraction:** Normalizes `hxxps[:]//`, `[.]`, and `(.)` notation and extracts deduplicated CVEs, IPv4 addresses (filtering loopback/unspecified/multicast ranges), domains, URLs, MD5, SHA1, and SHA256 hashes.
 - **Tech-stack watchlist scoring:** Scores each item (`0-100` / `Critical`, `High`, `Medium`, `Low`) using CISA KEV status, priority terms (`zero-day`, `ransomware`, `rce`), IOC presence, and matches against `config/watchlist.yaml`.
 - **Detection & reporting outputs:** Generates starter YAML Sigma hunt rules from network/hash IOCs and exports dated Markdown threat briefs to `reports/`.
