@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Critical Fortinet FortiOS Authentication Bypass (CVE-2025-24472) Exploited in the Wild",
+    "url": "https://example.com/cti/fortinet-auth-bypass-2025",
+    "source": "CISA Advisories",
+    "published_at": "2026-12-07T08:00:00Z",
+    "content": "CISA added CVE-2025-24472 to its Known Exploited Vulnerabilities (KEV) catalog after observing active exploitation against internet-facing FortiGate firewalls running FortiOS. Threat actors send crafted CSF proxy requests to gain super-admin privileges without credentials. Observed C2 infrastructure includes 198.51.100.44 and hxxps://cdn-update[.]badactor-example[.]com/stage2.bin with payload SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. Administrators are urged to apply vendor patches immediately, restrict management interfaces, and audit admin account creation logs."
+  },
+  {
+    "title": "New LockBit-Linked Ransomware Variant Targets Windows Active Directory via Phishing",
+    "url": "https://example.com/cti/lockbit-ad-phishing-2025",
+    "source": "BleepingComputer",
+    "published_at": "2026-12-07T06:30:00Z",
+    "content": "Security researchers documented a new ransomware campaign targeting enterprise Windows and Active Directory environments. Initial access occurs via spearphishing emails carrying weaponized LNK attachments hosted at hxxp://files-share[.]example-threat[.]net/invoice.zip. After execution, PowerShell scripts invoke credential dumping against LSASS and laterally move via SMB before deploying encryption payloads (MD5: d41d8cd98f00b204e9800998ecf8427e). Indicators include outbound connections to 203.0.113.77."
+  },
+  {
+    "title": "OpenSSL Patches High-Severity Remote Code Execution Flaw Affecting Linux Servers",
+    "url": "https://example.com/cti/openssl-rce-patch-2025",
+    "source": "The Hacker News",
+    "published_at": "2026-12-06T19:15:00Z",
+    "content": "The OpenSSL project released security updates addressing CVE-2025-40019, a buffer overflow vulnerability in TLS certificate chain verification that could lead to remote code execution on Linux servers running nginx or Apache. No active exploitation has been confirmed yet, though proof-of-concept code is circulating. Defenders should upgrade OpenSSL packages across Docker containers and Kubernetes nodes and restart dependent services."
+  },
+  {
+    "title": "PyPI Supply Chain Campaign Drops Info-Stealer via Typosquatted Packages",
+    "url": "https://example.com/cti/pypi-typosquat-stealer",
+    "source": "Krebs on Security",
+    "published_at": "2026-12-06T14:45:00Z",
+    "content": "Threat analysts uncovered 14 malicious Python packages on PyPI imitating popular AWS and Kubernetes SDKs. Upon pip install, setup.py executes an obfuscated loader that harvests cloud credentials and SSH keys, exfiltrating stolen archives to api-telemetry[.]malicious-pkg[.]org (192.0.2.88). Organizations should pin dependencies with hashes and scan CI/CD runners for unexpected outbound DNS queries."
+  },
+  {
+    "title": "Microsoft Edge & Chrome Zero-Day Exploited via Malicious Webpages (CVE-2025-51002)",
+    "url": "https://example.com/cti/browser-v8-zeroday",
+    "source": "The Hacker News",
+    "published_at": "2026-12-06T11:20:00Z",
+    "content": "Google and Microsoft shipped emergency browser patches for CVE-2025-51002, a V8 type-confusion zero-day vulnerability exploited in targeted drive-by compromise attacks. Updating Chrome and Edge to the latest stable releases mitigates the threat."
+  }
+]

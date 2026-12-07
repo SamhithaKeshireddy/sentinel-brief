@@ -1,0 +1,18 @@
+rss_feeds:
+  - name: "The Hacker News"
+    url: "https://feeds.feedburner.com/TheHackersNews"
+    category: "news"
+  - name: "BleepingComputer"
+    url: "https://www.bleepingcomputer.com/feed/"
+    category: "news"
+  - name: "CISA Advisories"
+    url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+    category: "advisory"
+  - name: "Krebs on Security"
+    url: "https://krebsonsecurity.com/feed/"
+    category: "research"
+
+cisa_kev:
+  enabled: true
+  url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+  limit: 15

@@ -1,0 +1,32 @@
+# Customize these keywords to match your organization's or homelab's tech stack.
+# Articles matching watched technologies receive a higher relevance & severity score.
+watched_technologies:
+  - windows
+  - active directory
+  - linux
+  - nginx
+  - apache
+  - fortinet
+  - fortigate
+  - palo alto
+  - cisco
+  - aws
+  - kubernetes
+  - docker
+  - postgresql
+  - openssl
+  - chrome
+  - edge
+  - exchange
+
+high_priority_keywords:
+  - zero-day
+  - 0-day
+  - ransomware
+  - remote code execution
+  - rce
+  - actively exploited
+  - cisa kev
+  - privilege escalation
+  - authentication bypass
+  - supply chain
