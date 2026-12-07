@@ -1,6 +1,8 @@
-"""Unit tests for deterministic CTI analysis and Q&A fallback."""
+"""Unit tests for Gemini Interactions API and deterministic CTI analysis."""
 
+import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from sentinel_brief.analyst import analyze_article, answer_threat_question
 from sentinel_brief.config import load_settings
@@ -32,3 +34,60 @@ def test_analyze_article_deterministic_populates_mitre_sigma_and_iocs():
 
     answer = answer_threat_question("What ransomware targets Active Directory?", [brief], settings)
     assert "LockBit" in answer
+
+
+def test_analyze_article_gemini_interactions_api(monkeypatch):
+    settings = load_settings(Path(__file__).resolve().parents[1])
+    settings.gemini_api_key = "test-api-key"
+    settings.gemini_model = "gemini-4-hydrogen"
+
+    calls = []
+
+    class FakeInteractions:
+        def create(self, **kwargs):
+            calls.append(kwargs)
+            if "response_format" in kwargs:
+                payload = {
+                    "summary": "Critical FortiOS auth bypass actively exploited.",
+                    "threat_actor_or_malware": "Unattributed",
+                    "affected_products": ["Fortinet FortiOS"],
+                    "mitre_techniques": [
+                        {
+                            "technique_id": "T1190",
+                            "name": "Exploit Public-Facing Application",
+                            "tactic": "Initial Access",
+                        }
+                    ],
+                    "recommendations": ["Patch FortiOS immediately."],
+                    "sigma_rule": None,
+                }
+                return SimpleNamespace(output_text=json.dumps(payload))
+            return SimpleNamespace(output_text="Prioritize patching CVE-2025-24472 on FortiOS.")
+
+    class FakeClient:
+        def __init__(self, api_key: str):
+            assert api_key == "test-api-key"
+            self.interactions = FakeInteractions()
+
+    import google.genai as genai_module
+
+    monkeypatch.setattr(genai_module, "Client", FakeClient)
+
+    article = RawArticle(
+        article_id="ai-1",
+        title="Fortinet FortiOS Auth Bypass CVE-2025-24472",
+        url="https://example.com/forti",
+        source="CISA Advisories",
+        category="advisory",
+        content="Active exploitation observed against FortiGate 198.51.100.44.",
+    )
+
+    brief = analyze_article(article, settings=settings, prefer_ai=True)
+    assert brief.analysis_mode == "gemini:gemini-4-hydrogen"
+    assert brief.mitre_techniques[0].technique_id == "T1190"
+    assert calls[0]["model"] == "gemini-4-hydrogen"
+    assert calls[0]["response_format"]["mime_type"] == "application/json"
+
+    answer = answer_threat_question("What should we patch first?", [brief], settings)
+    assert "CVE-2025-24472" in answer
+    assert calls[1]["model"] == "gemini-4-hydrogen"

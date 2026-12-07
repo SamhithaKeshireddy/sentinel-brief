@@ -41,7 +41,7 @@ class Settings:
     watched_technologies: list[str] = field(default_factory=list)
     high_priority_keywords: list[str] = field(default_factory=list)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-4-hydrogen"
 
 
 def load_yaml(path: Path) -> dict:
@@ -93,6 +93,6 @@ def load_settings(project_root: Path | None = None) -> Settings:
             str(x).lower() for x in watchlist_cfg.get("high_priority_keywords", [])
         ],
         gemini_api_key=api_key,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
-        or "gemini-2.5-flash",
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+        or "gemini-4-hydrogen",
     )

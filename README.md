@@ -29,7 +29,7 @@ flowchart LR
 - **Multi-Source Threat Ingestion:** Pulls security news RSS (The Hacker News, BleepingComputer, CISA Advisories, Krebs on Security) plus **CISA KEV** (Known Exploited Vulnerabilities JSON feed), plus a built-in offline demo dataset.
 - **Defang-Aware IOC Extraction:** Refangs `hxxps[:]//` and `[.]` notation and extracts deduplicated **CVEs, IPv4 addresses, domains, URLs, MD5, SHA1, and SHA256** hashes.
 - **Tech-Stack Watchlist Scoring:** Scores threats (`0–100` / `Critical`, `High`, `Medium`, `Low`) based on CISA KEV status, priority keywords (e.g., `zero-day`, `ransomware`, `rce`), and matches against `config/watchlist.yaml`.
-- **AI Threat Analyst + Deterministic Fallback:** Uses Google's `google-genai` SDK (`gemini-2.5-flash`) with structured JSON output for executive CTI briefs, MITRE ATT&CK mapping, remediations, and grounded Q&A—automatically falling back to a rule-based security engine when offline.
+- **AI Threat Analyst + Deterministic Fallback:** Uses Google's `google-genai` SDK (`gemini-4-hydrogen` via the Interactions API) with structured JSON schema output for executive CTI briefs, MITRE ATT&CK mapping, remediations, and grounded Q&A—automatically falling back to a rule-based security engine when offline.
 - **Starter Sigma Detection Rules:** Automatically generates YAML Sigma hunt rules from extracted network and file-hash IOCs.
 - **Interactive Dashboard & CLI:** Browse filtered briefs, explore extracted IOCs in a table, ask natural-language questions over collected intelligence, and export dated Markdown reports.
 
@@ -58,7 +58,7 @@ Copy `.env.example` to `.env` and add your Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_actual_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-4-hydrogen
 ```
 
 *(If `GEMINI_API_KEY` is omitted, SentinelBrief runs in deterministic offline mode automatically.)*

@@ -6,6 +6,7 @@ import logging
 import re
 
 import httpx
+from google.genai._gaos.errors.genaierror import GenAiError
 from google.genai.errors import APIError
 from pydantic import BaseModel, Field
 
@@ -214,7 +215,6 @@ def _analyze_with_gemini(
     settings: Settings,
 ) -> _GeminiBriefPayload:
     from google import genai
-    from google.genai import types
 
     client = genai.Client(api_key=settings.gemini_api_key)
     prompt = f"""You are a Senior Cyber Threat Intelligence (CTI) Analyst.
@@ -232,16 +232,17 @@ Extracted IOCs: {iocs.model_dump()}
 Article Content:
 {article.content[:6000]}
 """
-    response = client.models.generate_content(
+    interaction = client.interactions.create(
         model=settings.gemini_model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=_GeminiBriefPayload,
-            temperature=0.2,
-        ),
+        input=prompt,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": _GeminiBriefPayload.model_json_schema(),
+        },
+        store=False,
     )
-    return _GeminiBriefPayload.model_validate_json(response.text)
+    return _GeminiBriefPayload.model_validate_json(interaction.output_text or "{}")
 
 
 def analyze_article(
@@ -284,7 +285,7 @@ def analyze_article(
                 iocs=iocs,
                 analysis_mode=f"gemini:{settings.gemini_model}",
             )
-        except (APIError, httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:
+        except (APIError, GenAiError, httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:
             logger.warning("Gemini analysis unavailable, falling back to deterministic mode: %s", exc)
 
     text_lower = combined_text.lower()
@@ -357,13 +358,14 @@ def answer_threat_question(
                 f"Question: {question}\n\n"
                 "Collected Briefs:\n" + "\n\n".join(context_blocks)
             )
-            resp = client.models.generate_content(
+            interaction = client.interactions.create(
                 model=settings.gemini_model,
-                contents=prompt,
+                input=prompt,
+                store=False,
             )
-            if resp.text:
-                return resp.text.strip()
-        except (APIError, httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:
+            if interaction.output_text:
+                return interaction.output_text.strip()
+        except (APIError, GenAiError, httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:
             logger.warning("Gemini Q&A unavailable, using offline fallback: %s", exc)
 
     # Deterministic grounded fallback
