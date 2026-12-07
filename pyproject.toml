@@ -19,7 +19,9 @@ dependencies = [
     "python-dotenv>=1.0.1",
     "pyyaml>=6.0.1",
     "rich>=13.7.0",
+    "starlette>=0.37.0",
     "streamlit>=1.35.0",
+    "uvicorn>=0.30.0",
 ]
 
 [project.optional-dependencies]
@@ -30,6 +32,7 @@ dev = [
 
 [project.scripts]
 sentinel-brief = "sentinel_brief.cli:main"
+sentinel-brief-api = "sentinel_brief.api:main"
 sentinel-brief-mcp = "sentinel_brief.mcp_app:main"
 
 [tool.setuptools.packages.find]

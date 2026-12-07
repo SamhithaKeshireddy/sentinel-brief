@@ -7,6 +7,7 @@ from pathlib import Path
 
 from sentinel_brief.analyst import analyze_article
 from sentinel_brief.config import Settings
+from sentinel_brief.dedup import find_duplicate_brief
 from sentinel_brief.exporter import write_markdown_report
 from sentinel_brief.ingest import ingest_sources
 from sentinel_brief.models import ThreatBrief
@@ -18,6 +19,7 @@ class PipelineResult:
     fetched: int
     newly_analyzed: int
     skipped_existing: int
+    merged_duplicates: int = 0
     briefs: list[ThreatBrief] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     report_path: Path | None = None
@@ -39,14 +41,27 @@ def run_pipeline(
         use_demo=use_demo,
     )
 
+    existing_briefs = storage.list_briefs(limit=300)
     newly_analyzed = 0
     skipped = 0
+    merged = 0
     for article in articles:
         if not force_reanalyze and storage.has_article(article.article_id):
             skipped += 1
             continue
+
+        if not force_reanalyze:
+            dup = find_duplicate_brief(article, existing_briefs)
+            if dup is not None:
+                if article.source != dup.source and article.source not in dup.also_reported_by:
+                    dup.also_reported_by.append(article.source)
+                    storage.save_brief(dup)
+                merged += 1
+                continue
+
         brief = analyze_article(article, settings=settings, prefer_ai=prefer_ai)
         storage.save_brief(brief)
+        existing_briefs.append(brief)
         newly_analyzed += 1
 
     all_briefs = storage.list_briefs(limit=200)
@@ -60,6 +75,7 @@ def run_pipeline(
         fetched=len(articles),
         newly_analyzed=newly_analyzed,
         skipped_existing=skipped,
+        merged_duplicates=merged,
         briefs=all_briefs,
         errors=errors,
         report_path=report_path,

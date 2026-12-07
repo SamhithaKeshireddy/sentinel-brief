@@ -56,6 +56,7 @@ class RawArticle(BaseModel):
     title: str
     url: str
     source: str
+    also_reported_by: list[str] = Field(default_factory=list)
     category: str = "news"
     published_at: str = Field(
         default_factory=lambda: datetime.now(UTC).isoformat()
@@ -70,6 +71,7 @@ class ThreatBrief(BaseModel):
     title: str
     url: str
     source: str
+    also_reported_by: list[str] = Field(default_factory=list)
     category: str
     published_at: str
     severity: Severity

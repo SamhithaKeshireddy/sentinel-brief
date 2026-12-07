@@ -11,12 +11,14 @@ import httpx
 from bs4 import BeautifulSoup
 
 from sentinel_brief.config import FeedSource, Settings
+from sentinel_brief.dedup import normalize_url
 from sentinel_brief.models import RawArticle
 
 
 def make_article_id(url: str, title: str) -> str:
     """Create a stable deterministic ID for deduplicating articles."""
-    key = (url.strip().lower() or title.strip().lower()).encode("utf-8")
+    norm = normalize_url(url)
+    key = (norm or title.strip().lower()).encode("utf-8")
     return hashlib.sha256(key).hexdigest()[:16]
 
 

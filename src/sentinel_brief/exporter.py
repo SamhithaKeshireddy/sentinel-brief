@@ -26,11 +26,16 @@ def render_markdown_report(briefs: list[ThreatBrief]) -> str:
         return "\n".join(lines)
 
     for idx, b in enumerate(briefs, start=1):
+        also = (
+            f" (also reported by: {', '.join(b.also_reported_by)})"
+            if b.also_reported_by
+            else ""
+        )
         lines.extend(
             [
                 f"## {idx}. [{b.severity.value.upper()} | {b.risk_score}/100] {b.title}",
                 "",
-                f"- **Source:** {b.source} ({b.category}) | **Published:** {b.published_at or 'N/A'}",
+                f"- **Source:** {b.source}{also} ({b.category}) | **Published:** {b.published_at or 'N/A'}",
                 f"- **URL:** {b.url}",
                 f"- **Threat Actor / Malware:** {b.threat_actor_or_malware}",
                 f"- **Matched Stack:** {', '.join(b.matched_watchlist) or 'None'}",

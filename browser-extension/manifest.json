@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "SentinelBrief — Cybersecurity Threat Intel",
+  "version": "0.1.0",
+  "description": "Live cybersecurity news, CISA KEV advisories, extracted IOCs, MITRE ATT&CK mappings, and Sigma hunt rules.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "https://www.cisa.gov/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SentinelBrief Threat Intelligence",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

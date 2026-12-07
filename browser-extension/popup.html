@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelBrief</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="SentinelBrief" class="logo" />
+      <div>
+        <h1>SentinelBrief</h1>
+        <div id="modeLabel" class="sub">Connecting…</div>
+      </div>
+    </div>
+    <button id="btnRefresh" class="btn primary" title="Refresh threat feeds">🔄 Refresh</button>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><span class="k-label">Briefs</span><strong id="kTotal">0</strong></div>
+    <div class="kpi"><span class="k-label">Critical</span><strong id="kCrit" class="crit">0</strong></div>
+    <div class="kpi"><span class="k-label">High</span><strong id="kHigh" class="high">0</strong></div>
+    <div class="kpi"><span class="k-label">CVEs</span><strong id="kCves" class="accent">0</strong></div>
+  </section>
+
+  <section class="controls">
+    <input id="searchInput" type="text" placeholder="Search CVE, vendor, IOC, keyword…" />
+    <select id="sevSelect">
+      <option value="All">All</option>
+      <option value="Critical">Critical</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+  </section>
+
+  <div id="banner" class="banner hidden"></div>
+  <main id="feedList" class="feed-list"></main>
+
+  <footer class="footer">
+    <span>Run <code>sentinel-brief-api</code> locally for full RSS + Gemini 4 + Sigma mode.</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

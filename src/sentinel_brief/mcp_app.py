@@ -218,7 +218,8 @@ def app_refresh_feeds(mode: str = "live") -> CallToolResult:
     )
     status = (
         f"{'Demo' if use_demo else 'Live'} ingestion complete: "
-        f"{res.fetched} fetched, {res.newly_analyzed} new, {res.skipped_existing} existing."
+        f"{res.fetched} fetched, {res.newly_analyzed} new, "
+        f"{res.merged_duplicates} cross-source merged, {res.skipped_existing} existing."
     )
     payload = _build_payload(
         storage=storage,

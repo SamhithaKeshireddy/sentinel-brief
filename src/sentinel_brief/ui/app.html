@@ -706,6 +706,10 @@
 
         const recsHtml = (b.recommendations || []).map((r) => `<li>${esc(r)}</li>`).join("");
 
+        const alsoHtml = (b.also_reported_by || []).length
+          ? `<span class="meta-tag" title="Also reported by ${esc(b.also_reported_by.join(", "))}">+${b.also_reported_by.length} source</span>`
+          : "";
+
         return `
           <article class="card ${isOpen ? "open" : ""}" data-id="${esc(b.article_id)}">
             <div class="card-head">
@@ -713,6 +717,7 @@
                 <div class="card-badges">
                   <span class="badge badge-${esc(b.severity)}">${esc(b.severity)} · ${esc(b.risk_score)}/100</span>
                   <span class="meta-tag">${esc(b.source)}</span>
+                  ${alsoHtml}
                   <span class="meta-tag">${esc(b.published_at || "Recent")}</span>
                   ${cveBadges}
                 </div>
