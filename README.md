@@ -40,7 +40,7 @@ flowchart LR
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/<your-username>/sentinel-brief.git
+git clone https://github.com/SamhithaKeshireddy/sentinel-brief.git
 cd sentinel-brief
 
 python -m venv .venv
