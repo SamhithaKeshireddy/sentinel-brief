@@ -36,6 +36,15 @@ class WebinarHub:
 
 
 @dataclass
+class FeaturedWebinar:
+    title: str
+    organization: str
+    date_str: str
+    focus: str
+    url: str
+
+
+@dataclass
 class Settings:
     project_root: Path
     db_path: Path
@@ -52,6 +61,7 @@ class Settings:
     gemini_api_key: str = ""
     gemini_model: str = "gemini-4-hydrogen"
     webinar_hubs: list[WebinarHub] = field(default_factory=list)
+    featured_webinars: list[FeaturedWebinar] = field(default_factory=list)
 
 
 def load_yaml(path: Path) -> dict:
@@ -80,6 +90,17 @@ def load_settings(project_root: Path | None = None) -> Settings:
         )
         for item in events_cfg.get("webinar_hubs", [])
         if item.get("name") and item.get("url")
+    ]
+    featured_webinars = [
+        FeaturedWebinar(
+            title=item["title"],
+            organization=item.get("organization", ""),
+            date_str=item.get("date_str", ""),
+            focus=item.get("focus", ""),
+            url=item["url"],
+        )
+        for item in events_cfg.get("upcoming_featured", [])
+        if item.get("title") and item.get("url")
     ]
 
     rss_feeds = [
@@ -119,4 +140,5 @@ def load_settings(project_root: Path | None = None) -> Settings:
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
         or "gemini-4-hydrogen",
         webinar_hubs=webinar_hubs,
+        featured_webinars=featured_webinars,
     )

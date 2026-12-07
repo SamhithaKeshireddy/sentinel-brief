@@ -14,6 +14,7 @@ if str(SRC_DIR) not in sys.path:
 
 from sentinel_brief.analyst import answer_threat_question
 from sentinel_brief.config import load_settings
+from sentinel_brief.events import fetch_live_webinars
 from sentinel_brief.exporter import render_markdown_report
 from sentinel_brief.models import ThreatBrief, ThreatCategory
 from sentinel_brief.pipeline import run_pipeline
@@ -281,14 +282,45 @@ with tab_iocs:
         st.info("No IOCs extracted yet.")
 
 with tab_events:
-    st.subheader("📅 Top Cybersecurity Webinars & Events")
+    st.subheader("📅 Upcoming Cybersecurity Webinars & Events")
     st.caption(
-        "Official webinar portals and community events from leading cybersecurity product companies "
-        "and training organizations — useful for detection engineering, CTI learning, and US networking."
+        "Live upcoming sessions parsed from vendor event pages plus featured webinars and "
+        "official portals from top cybersecurity product companies."
     )
-    if not settings.webinar_hubs:
-        st.info("No webinar hubs configured in config/events.yaml.")
-    else:
+    if st.button("🔄 Fetch Live Upcoming Webinars", key="btn_live_webinars"):
+        with st.spinner("Fetching live upcoming webinars..."):
+            live_events, err = fetch_live_webinars()
+        st.session_state["live_webinars"] = live_events
+        if err:
+            st.warning(err)
+        else:
+            st.success(f"Loaded {len(live_events)} live upcoming webinar(s).")
+
+    live_events = st.session_state.get("live_webinars", [])
+    if live_events:
+        st.markdown("#### Live Upcoming Webinars (Fetched)")
+        for ev in live_events:
+            with st.container(border=True):
+                c_l, c_r = st.columns([3, 1])
+                with c_l:
+                    st.markdown(f"**{ev.title}**")
+                    st.caption(f"{ev.organization} · {ev.date_str} · {ev.event_format} ({ev.region})")
+                with c_r:
+                    st.link_button("Register ↗", ev.url, use_container_width=True)
+
+    if settings.featured_webinars:
+        st.markdown("#### Scheduled Webinars (Wiz & SANS)")
+        for fw in settings.featured_webinars:
+            with st.container(border=True):
+                c_l, c_r = st.columns([3, 1])
+                with c_l:
+                    st.markdown(f"**{fw.title}**")
+                    st.caption(f"{fw.organization} · {fw.date_str} — {fw.focus}")
+                with c_r:
+                    st.link_button("View Event ↗", fw.url, use_container_width=True)
+
+    if settings.webinar_hubs:
+        st.markdown("#### Top Product Company Webinar Portals")
         hub_kind = st.radio(
             "Filter by Organization Type",
             options=["All", "Product Company", "Training & Community"],
