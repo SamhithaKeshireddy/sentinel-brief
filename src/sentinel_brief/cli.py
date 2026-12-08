@@ -73,6 +73,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Force deterministic analysis even if GEMINI_API_KEY is set",
     )
+    run_cmd.add_argument(
+        "--notify",
+        action="store_true",
+        help="Send an SMTP email alert if any newly analyzed brief is Critical",
+    )
 
     sub.add_parser("brief", help="Display stored threat briefs and regenerate Markdown report")
 
@@ -100,12 +105,15 @@ def main(argv: list[str] | None = None) -> int:
             force_reanalyze=args.force,
             prefer_ai=not args.offline,
             write_report=True,
+            notify=args.notify,
         )
         console.print(
             f"[bold green]Pipeline complete:[/bold green] "
             f"fetched={result.fetched}, newly_analyzed={result.newly_analyzed}, "
             f"skipped_existing={result.skipped_existing}"
         )
+        if result.notify_status:
+            console.print(f"[cyan]Email alert:[/cyan] {result.notify_status}")
         if result.errors:
             for err in result.errors:
                 console.print(f"[yellow]Feed warning:[/yellow] {err}")

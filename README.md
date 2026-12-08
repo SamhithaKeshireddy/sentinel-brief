@@ -81,6 +81,9 @@ sentinel-brief run --demo
 # Fetch live RSS feeds and CISA KEV
 sentinel-brief run
 
+# Fetch live feeds and email any newly detected Critical threats
+sentinel-brief run --notify
+
 # Search stored briefs by CVE, IP, domain, or keyword
 sentinel-brief search CVE-2025-24472
 
@@ -112,6 +115,18 @@ streamlit run app.py
 1. Copy `plugin/` to `~/.gemini/config/plugins/sentinel-brief/`.
 2. Copy `plugin/mcp_config.example.json` to `~/.gemini/config/plugins/sentinel-brief/mcp_config.json` and update the paths to your `.venv` Python binary and repo root.
 3. Open **SentinelBrief** from the Antigravity sidebar or side-pane `+` menu.
+
+### 7. Critical threat email alerts (Gmail, Outlook, or any SMTP)
+
+SentinelBrief uses standard SMTP (`STARTTLS` / `SSL`), so anyone can plug in **Gmail**, **Outlook / Microsoft 365**, or a corporate mail relay in `.env`:
+
+| Provider | `SMTP_HOST` | `SMTP_PORT` | Auth note |
+| --- | --- | --- | --- |
+| Gmail | `smtp.gmail.com` | `587` | Use a Google Account **App Password** |
+| Outlook / M365 | `smtp.office365.com` | `587` | Use your Microsoft 365 / Outlook SMTP password or App Password |
+| Custom SSL | your mail host | `465` | Set `SMTP_USE_SSL=true` |
+
+Add `SMTP_USER`, `SMTP_PASSWORD`, and `ALERT_EMAIL_TO` (comma-separated) in `.env`, then run `sentinel-brief run --notify` (or add them as GitHub Repository Secrets for [daily_alert.yml](.github/workflows/daily_alert.yml)). Alerts are only sent for **newly analyzed** `Critical` threats to avoid repeat notifications.
 
 ---
 

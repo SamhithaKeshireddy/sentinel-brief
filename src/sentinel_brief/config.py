@@ -60,6 +60,13 @@ class Settings:
     high_priority_keywords: list[str] = field(default_factory=list)
     gemini_api_key: str = ""
     gemini_model: str = "gemini-4-hydrogen"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    alert_email_from: str = ""
+    alert_email_to: str = ""
+    smtp_use_ssl: bool = False
     webinar_hubs: list[WebinarHub] = field(default_factory=list)
     featured_webinars: list[FeaturedWebinar] = field(default_factory=list)
 
@@ -139,6 +146,13 @@ def load_settings(project_root: Path | None = None) -> Settings:
         gemini_api_key=api_key,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip()
         or "gemini-4-hydrogen",
+        smtp_host=os.getenv("SMTP_HOST", "").strip(),
+        smtp_port=int(os.getenv("SMTP_PORT", "587").strip() or "587"),
+        smtp_user=os.getenv("SMTP_USER", "").strip(),
+        smtp_password=os.getenv("SMTP_PASSWORD", "").strip(),
+        alert_email_from=os.getenv("ALERT_EMAIL_FROM", "").strip(),
+        alert_email_to=os.getenv("ALERT_EMAIL_TO", "").strip(),
+        smtp_use_ssl=os.getenv("SMTP_USE_SSL", "false").strip().lower() in {"1", "true", "yes"},
         webinar_hubs=webinar_hubs,
         featured_webinars=featured_webinars,
     )

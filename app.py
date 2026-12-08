@@ -17,6 +17,7 @@ from sentinel_brief.config import load_settings
 from sentinel_brief.events import fetch_live_webinars
 from sentinel_brief.exporter import render_markdown_report
 from sentinel_brief.models import ThreatBrief, ThreatCategory
+from sentinel_brief.notifier import is_smtp_configured, send_critical_alert
 from sentinel_brief.pipeline import run_pipeline
 from sentinel_brief.storage import ThreatStorage
 
@@ -143,14 +144,28 @@ with st.sidebar:
     )
     st.info(f"**Analysis Engine:** {ai_status}")
 
+    notify_on_run = st.checkbox(
+        "Email new Critical alerts on Run",
+        value=False,
+        disabled=not is_smtp_configured(settings),
+        help="Configure SMTP_HOST, SMTP_USER, SMTP_PASSWORD, and ALERT_EMAIL_TO in .env",
+    )
+
     col1, col2 = st.columns(2)
     with col1:
         if st.button("▶ Run Live Feeds", use_container_width=True):
             with st.spinner("Fetching live RSS feeds & CISA KEV..."):
-                res = run_pipeline(settings=settings, use_demo=False, per_feed_limit=5)
+                res = run_pipeline(
+                    settings=settings,
+                    use_demo=False,
+                    per_feed_limit=5,
+                    notify=notify_on_run,
+                )
             st.success(
                 f"Fetched {res.fetched} | New: {res.newly_analyzed} | Merged: {res.merged_duplicates}"
             )
+            if res.notify_status:
+                st.info(res.notify_status)
             if res.errors:
                 st.warning("Some feeds failed: " + "; ".join(res.errors))
     with col2:
@@ -158,6 +173,13 @@ with st.sidebar:
             with st.spinner("Analyzing offline CTI samples..."):
                 res = run_pipeline(settings=settings, use_demo=True)
             st.success(f"Loaded {res.fetched} | New: {res.newly_analyzed}")
+
+    if st.button("📧 Email Current Criticals", use_container_width=True):
+        sent, msg = send_critical_alert(storage.list_briefs(limit=200), settings)
+        if sent > 0:
+            st.success(msg)
+        else:
+            st.warning(msg)
 
     st.divider()
     st.subheader("Filters")

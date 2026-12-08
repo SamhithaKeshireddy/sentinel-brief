@@ -11,6 +11,7 @@ from sentinel_brief.dedup import find_duplicate_brief
 from sentinel_brief.exporter import write_markdown_report
 from sentinel_brief.ingest import ingest_sources
 from sentinel_brief.models import ThreatBrief
+from sentinel_brief.notifier import send_critical_alert
 from sentinel_brief.storage import ThreatStorage
 
 
@@ -23,6 +24,8 @@ class PipelineResult:
     briefs: list[ThreatBrief] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     report_path: Path | None = None
+    notified_count: int = 0
+    notify_status: str = ""
 
 
 def run_pipeline(
@@ -32,6 +35,7 @@ def run_pipeline(
     force_reanalyze: bool = False,
     prefer_ai: bool = True,
     write_report: bool = True,
+    notify: bool = False,
 ) -> PipelineResult:
     """Ingest feeds, deduplicate, analyze new articles, persist, and export report."""
     storage = ThreatStorage(settings.db_path)
@@ -42,6 +46,7 @@ def run_pipeline(
     )
 
     existing_briefs = storage.list_briefs(limit=300)
+    new_briefs: list[ThreatBrief] = []
     newly_analyzed = 0
     skipped = 0
     merged = 0
@@ -62,6 +67,7 @@ def run_pipeline(
         brief = analyze_article(article, settings=settings, prefer_ai=prefer_ai)
         storage.save_brief(brief)
         existing_briefs.append(brief)
+        new_briefs.append(brief)
         newly_analyzed += 1
 
     all_briefs = storage.list_briefs(limit=200)
@@ -71,6 +77,11 @@ def run_pipeline(
         else None
     )
 
+    notified_count = 0
+    notify_status = ""
+    if notify:
+        notified_count, notify_status = send_critical_alert(new_briefs, settings)
+
     return PipelineResult(
         fetched=len(articles),
         newly_analyzed=newly_analyzed,
@@ -79,4 +90,6 @@ def run_pipeline(
         briefs=all_briefs,
         errors=errors,
         report_path=report_path,
+        notified_count=notified_count,
+        notify_status=notify_status,
     )
