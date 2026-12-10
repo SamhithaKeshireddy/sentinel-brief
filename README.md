@@ -4,7 +4,7 @@
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-SentinelBrief is a local-first cyber threat intelligence (CTI) pipeline that collects security advisories and vulnerability feeds, deduplicates overlapping coverage across outlets, extracts defanged Indicators of Compromise (IOCs), scores alerts against a configurable tech-stack watchlist, and generates structured summaries and starter Sigma detection rules.
+SentinelBrief is a local cyber threat intelligence (CTI) pipeline that collects security advisories and vulnerability feeds, deduplicates overlapping coverage across outlets, extracts defanged Indicators of Compromise (IOCs), scores alerts against a configurable tech-stack watchlist, and generates structured summaries and starter Sigma detection rules.
 
 It works in two modes:
 - **Deterministic mode (default):** Runs fully offline with regex IOC extraction, heuristic MITRE ATT&CK mapping, and template Sigma rules. No API key is required to clone, run demos, or execute the test suite.
